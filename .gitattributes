@@ -1,0 +1,85 @@
+###############################################################################
+# Git Attributes - Clínica Vitalis (Flutter Multiplataforma)
+###############################################################################
+
+# 1. Regla global por defecto: autodetección de texto y normalización a LF
+* text=auto eol=lf
+
+# 2. Dart & Flutter
+*.dart text eol=lf diff=dart
+*.g.dart text eol=lf diff=dart linguist-generated=true
+*.freezed.dart text eol=lf diff=dart linguist-generated=true
+*.mocks.dart text eol=lf diff=dart linguist-generated=true
+*.yaml text eol=lf
+*.json text eol=lf
+*.lock text eol=lf linguist-generated=true
+.metadata text eol=lf
+
+# 3. Documentación y Web
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.svg text eol=lf
+
+# 4. Plataforma Android & Gradle (Kotlin DSL y recursos)
+*.kt text eol=lf
+*.kts text eol=lf
+*.java text eol=lf
+*.gradle text eol=lf
+*.properties text eol=lf
+*.xml text eol=lf
+*.pro text eol=lf
+gradlew text eol=lf
+
+# 5. Plataforma iOS & macOS (Xcode, Swift, Objective-C y CocoaPods)
+*.swift text eol=lf
+*.h text eol=lf
+*.m text eol=lf
+*.xcconfig text eol=lf
+*.plist text eol=lf
+*.entitlements text eol=lf
+*.xcprivacy text eol=lf
+*.pbxproj text eol=lf
+*.storyboard text eol=lf
+*.xib text eol=lf
+*.xcscheme text eol=lf
+*.xcworkspacedata text eol=lf
+*.xcsettings text eol=lf
+*.podspec text eol=lf
+Podfile text eol=lf
+
+# 6. Scripts ejecutables
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 7. Binarios estrictos (Git no debe alterar bytes bajo ninguna circunstancia)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.jar binary
+*.keystore binary
+*.jks binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.db binary
+*.sqlite binary
+
+# 8. Internacionalización Flutter (App Resource Bundle)
+*.arb text eol=lf
+
+# 9. Configuración, Dotfiles y variables de entorno
+.editorconfig text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.env* text eol=lf
+*.example text eol=lf

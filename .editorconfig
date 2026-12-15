@@ -1,0 +1,30 @@
+# EditorConfig - Clínica Vitalis (Flutter Multiplataforma)
+# https://editorconfig.org
+
+root = true
+
+# Configuración global por defecto
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Dart: límite oficial de 80 caracteres de la guía de estilo de Dart
+[*.dart]
+max_line_length = 80
+
+# Markdown: preservar dobles espacios finales que representan saltos de línea (<br>)
+[*.md]
+trim_trailing_whitespace = false
+
+# Ecosistema Android / JVM: convención oficial de 4 espacios (Google / JetBrains)
+[*.{kt,kts,java,gradle}]
+indent_size = 4
+
+# Scripts de Windows (OBLIGATORIO: CMD y comandos batch requieren CRLF)
+[*.{bat,cmd}]
+end_of_line = crlf
+indent_size = 4

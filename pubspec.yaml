@@ -1,0 +1,42 @@
+name: clinica_vitalis_app
+description: "Plataforma integral de autogestión de pacientes para la Clínica Vitalis."
+publish_to: 'none'
+
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- Red, Persistencia y Seguridad ---
+  dio: ^5.11.1
+  flutter_secure_storage: ^10.3.4
+  encrypt: ^5.0.3
+  shared_preferences: ^2.5.3
+  sqflite: ^2.4.2
+  sqflite_common_ffi: ^2.3.5
+  path: ^1.9.1
+
+  # --- Conectividad, Segundo Plano y Notificaciones ---
+  connectivity_plus: ^7.3.1
+  workmanager: ^0.10.10
+  flutter_local_notifications: ^23.0.2
+  timezone: ^0.11.2
+  firebase_core: ^3.12.0
+  firebase_messaging: ^15.2.4
+
+  # --- Observabilidad ---
+  talker_flutter: ^5.1.16
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.5
+  shared_preferences_platform_interface: ^2.4.2
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

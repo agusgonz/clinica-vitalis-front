@@ -1,0 +1,4 @@
+{
+  "API_BASE_URL": "https://api.vitalis.example.com/api/v1",
+  "USE_MOCK_API": false
+}
