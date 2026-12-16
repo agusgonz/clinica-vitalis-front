@@ -1,14 +1,20 @@
-**Idioma:** [English](README.md) | **Español**
+**Language:** [English](README.md) | **Español**
 
 # Clínica Vitalis — Portal de Salud Multiplataforma e Historia Clínica Electrónica
 
+[![CI](https://github.com/agusgonz/clinica-vitalis-front/actions/workflows/ci.yml/badge.svg)](https://github.com/agusgonz/clinica-vitalis-front/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-%3E%3D3.44.0-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-%5E3.13.1-0175C2?logo=dart&logoColor=white)
-![Arquitectura](https://img.shields.io/badge/Arquitectura-Clean%20MVVM-0EA5E9)
-![Offline--First](https://img.shields.io/badge/Persistencia-SQLite%20%2B%20AES--256-10B981)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+![Architecture](https://img.shields.io/badge/Architecture-Clean%20MVVM-0EA5E9)
+![Offline--First](https://img.shields.io/badge/Storage-SQLite%20%2B%20AES--256-10B981)
 
-> **Resumen ejecutivo:** Clínica Vitalis es una aplicación cliente multiplataforma (Android, iOS y Web de escritorio) diseñada para unificar la autogestión de pacientes, la administración operativa de turnos y el registro clínico en consultorio (HCE) sobre una única base de código. Resuelve la conectividad inestable en centros médicos y la protección de datos clínicos sensibles (PHI) mediante **caché local cifrada offline-first (SQLite + AES-256 en un Dart Isolate)**, **control de acceso basado en roles (RBAC)** y **sincronización resiliente en segundo plano**.
+Aplicación cliente multiplataforma de salud e Historia Clínica Electrónica (Android, iOS y Web de escritorio) desarrollada con **Flutter**, **Material 3**, **SQLite + AES-256** y **Firebase Cloud Messaging**.
+
+---
+
+## Resumen Ejecutivo
+
+Clínica Vitalis unifica la autogestión de pacientes, la administración operativa de turnos y el registro clínico en consultorio (HCE) sobre una única base de código. Resuelve la conectividad inestable en centros médicos y la protección de datos clínicos sensibles (PHI) mediante **caché local cifrada offline-first (SQLite + AES-256 en un Dart Isolate)**, **control de acceso basado en roles (RBAC)** y **sincronización resiliente en segundo plano**.
 
 ---
 
@@ -78,7 +84,7 @@ flowchart LR
 | **Cifrado en Reposo** | `encrypt` (AES-256-CBC) en `Isolate` (`compute`) | Genera una clave de 256 bits por dispositivo con `Random.secure()` y ejecuta el cifrado fuera del hilo principal para evitar pérdida de cuadros (*jank*) protegiendo datos médicos en caché. |
 | **Segundo Plano y Push** | `Workmanager`, `flutter_local_notifications`, `firebase_messaging` | Preserva borradores SOAP pendientes ante cierres de app con *backoff* exponencial frente a fallas transitorias y mantiene las notificaciones libres de diagnósticos sensibles. |
 
-Para más detalles de diseño y *Architecture Decision Records* (`ADR-01`–`ADR-07`), consultá [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) y [`lib/README.md`](lib/README.md).
+Para más detalles de diseño y *Architecture Decision Records* (`ADR-001`–`ADR-007`), consultá [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) y [`lib/README.md`](lib/README.md).
 
 ---
 
@@ -111,7 +117,7 @@ clinica-vitalis-app/
 
 ---
 
-## Instalación y Levantamiento Rápido (1–3 Comandos)
+## Inicio Rápido
 
 ### Opción A: Demo Web en Contenedor (Sin instalar Flutter SDK)
 
@@ -171,7 +177,7 @@ Las variables se inyectan en tiempo de compilación mediante `--dart-define` o `
 
 ---
 
-## Testing y Verificación de Calidad
+## Testing y CI/CD
 
 El repositorio cuenta con **109 archivos de prueba** en `test/` cubriendo modelos de dominio, interceptores `Dio` (rotación de JWT y sanitización de PHI), DAOs SQLite (`sqflite_common_ffi` en memoria + prevención de inyección SQL), `CryptoIsolateService`, políticas de reintento de `WorkmanagerTaskService`, ViewModels y flujos de UI.
 
@@ -189,12 +195,6 @@ Cada *push* y *pull request* hacia `main` ejecuta automáticamente estas validac
 
 ---
 
-## Operabilidad y Runbook
-
-Los procedimientos de observabilidad, *health checks*, sanitización de logs PHI, desofuscación de trazas (`flutter symbolize`) y *playbooks* ante incidentes operativos se encuentran documentados en [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
-
----
-
 ## Trade-offs y Lecciones Aprendidas
 
 * **`ChangeNotifier` nativo + DI por constructor vs. contenedores con generación de código:** Evitar `riverpod`/`bloc` con `build_runner` mantuvo el grafo de dependencias explícito y aceleró los ciclos de prueba, a costa de un *Composition Root* extenso en `lib/main.dart`. El siguiente paso natural al escalar es modularizar `main.dart` en registradores por dominio.
@@ -204,6 +204,25 @@ Los procedimientos de observabilidad, *health checks*, sanitización de logs PHI
 
 ---
 
-## Derechos de Autor y Uso
+## Índice de Documentación
+
+| Documento | Descripción |
+| :--- | :--- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Arquitectura en capas, persistencia en 3 niveles y ADRs (`ADR-001`–`ADR-007`). |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Observabilidad, sanitización de logs PHI, `flutter symbolize` y playbooks de incidentes. |
+| [`lib/README.md`](lib/README.md) | Guía interna de arquitectura, inyección de dependencias, DAOs y eventos. |
+| [`android/README.md`](android/README.md) | Configuración de build release, firma con keystore y ofuscación en Android. |
+
+### Repositorios Relacionados
+
+| Componente | Repositorio | Stack |
+| :--- | :--- | :--- |
+| **App Cliente (Este Repo)** | [`agusgonz/clinica-vitalis-front`](https://github.com/agusgonz/clinica-vitalis-front) | Flutter, Material 3, SQLite + AES-256, FCM |
+| **API Backend REST** | [`agusgonz/clinica-vitalis-api`](https://github.com/agusgonz/clinica-vitalis-api) | Node.js, Express 4, MongoDB 7, Zod, JWT |
+| **Infraestructura AWS** | [`agusgonz/clinica-vitalis-tf`](https://github.com/agusgonz/clinica-vitalis-tf) | Terraform, Packer Golden AMIs, VPC Multi-AZ, ALB |
+
+---
+
+## Licencia y Uso
 
 © 2026 agusgonz — All rights reserved. Published for portfolio review only; no permission is granted to copy, modify, or redistribute without explicit authorization.

@@ -2,13 +2,19 @@
 
 # Clínica Vitalis — Multi-Platform Healthcare Portal & EHR Client
 
+[![CI](https://github.com/agusgonz/clinica-vitalis-front/actions/workflows/ci.yml/badge.svg)](https://github.com/agusgonz/clinica-vitalis-front/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-%3E%3D3.44.0-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-%5E3.13.1-0175C2?logo=dart&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20MVVM-0EA5E9)
 ![Offline--First](https://img.shields.io/badge/Storage-SQLite%20%2B%20AES--256-10B981)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
 
-> **Executive Summary:** Clínica Vitalis is a production-oriented, multi-platform healthcare client (Android, iOS, and Desktop Web) designed to bridge outpatient self-service, clinic administration, and point-of-care Electronic Health Record (EHR) workflows in a single codebase. It solves unreliable clinic connectivity and sensitive medical data (PHI) protection through an **offline-first encrypted cache (SQLite + AES-256 in a background Dart Isolate)**, **role-based access control (RBAC)** across three personas, and **resilient background synchronization**.
+Multi-platform healthcare portal and Electronic Health Record (EHR) client (Android, iOS, and Desktop Web) built with **Flutter**, **Material 3**, **SQLite + AES-256**, and **Firebase Cloud Messaging**.
+
+---
+
+## Executive Summary
+
+Clínica Vitalis bridges outpatient self-service, clinic administration, and point-of-care Electronic Health Record (EHR) workflows in a single codebase. It solves unreliable clinic connectivity and sensitive medical data (PHI) protection through an **offline-first encrypted cache (SQLite + AES-256 in a background Dart Isolate)**, **role-based access control (RBAC)** across three personas, and **resilient background synchronization**.
 
 ---
 
@@ -78,7 +84,7 @@ flowchart LR
 | **Payload Encryption** | `encrypt` (AES-256-CBC) in `Isolate` (`compute`) | Generates a per-device 256-bit key via `Random.secure()` and offloads cryptography off the UI thread to prevent frame drops while protecting cached PHI at rest. |
 | **Background & Push** | `Workmanager`, `flutter_local_notifications`, `firebase_messaging` | Preserves unuploaded SOAP drafts across app restarts with exponential backoff on transient failures, while keeping lock-screen notifications free of clinical diagnoses. |
 
-For deeper design details and Architecture Decision Records (`ADR-01`–`ADR-07`), see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`lib/README.md`](lib/README.md).
+For deeper design details and Architecture Decision Records (`ADR-001`–`ADR-007`), see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`lib/README.md`](lib/README.md).
 
 ---
 
@@ -111,7 +117,7 @@ clinica-vitalis-app/
 
 ---
 
-## Quickstart (1–3 Commands)
+## Quick Start
 
 ### Option A: Containerized Web Demo (No Flutter SDK Required)
 
@@ -171,7 +177,7 @@ Compile-time variables are injected via `--dart-define` or `--dart-define-from-f
 
 ---
 
-## Testing & Quality Verification
+## Testing & CI/CD
 
 The repository includes **109 test files** across `test/` covering domain models, `Dio` interceptors (token refresh & PHI redaction), SQLite DAOs (`sqflite_common_ffi` in-memory + SQL injection resistance), `CryptoIsolateService`, `WorkmanagerTaskService` retry policies, ViewModels, and Material 3 widget flows.
 
@@ -189,12 +195,6 @@ Every push and pull request to `main` runs these checks plus Web release compila
 
 ---
 
-## Operations & Runbook
-
-Production observability, health checks, PHI log sanitization, crash symbolication (`flutter symbolize`), and incident playbooks (token refresh loops, stuck Workmanager SOAP drafts, FCM delivery issues, encrypted cache recovery) are documented in [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
-
----
-
 ## Trade-offs & Lessons Learned
 
 * **Native `ChangeNotifier` + Constructor DI vs. Code-Generated State Containers:** Avoiding `riverpod`/`bloc` codegen kept the dependency graph transparent and onboarding fast, at the cost of a larger composition root in `lib/main.dart`. For further growth, modularizing `main.dart` into feature-scoped DI builders is the natural next step.
@@ -204,6 +204,25 @@ Production observability, health checks, PHI log sanitization, crash symbolicati
 
 ---
 
-## Copyright & Usage
+## Documentation Index
+
+| Document | Description |
+| :--- | :--- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layered architecture, 3-tier persistence & encryption, and ADRs (`ADR-001`–`ADR-007`). |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Observability, PHI log sanitization, `flutter symbolize`, and incident playbooks. |
+| [`lib/README.md`](lib/README.md) | Internal developer guide covering DI wiring, DAOs, and event bus contracts. |
+| [`android/README.md`](android/README.md) | Android release build, keystore signing, and obfuscation instructions. |
+
+### Related Repositories
+
+| Component | Repository | Stack |
+| :--- | :--- | :--- |
+| **Client App (This Repo)** | [`agusgonz/clinica-vitalis-front`](https://github.com/agusgonz/clinica-vitalis-front) | Flutter, Material 3, SQLite + AES-256, FCM |
+| **Backend REST API** | [`agusgonz/clinica-vitalis-api`](https://github.com/agusgonz/clinica-vitalis-api) | Node.js, Express 4, MongoDB 7, Zod, JWT |
+| **AWS Infrastructure** | [`agusgonz/clinica-vitalis-tf`](https://github.com/agusgonz/clinica-vitalis-tf) | Terraform, Packer Golden AMIs, Multi-AZ VPC, ALB |
+
+---
+
+## License & Usage
 
 © 2026 agusgonz — All rights reserved. Published for portfolio review only; no permission is granted to copy, modify, or redistribute without explicit authorization.

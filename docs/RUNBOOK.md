@@ -1,4 +1,4 @@
-# Operational Runbook (`docs/RUNBOOK.md`)
+# Operational Runbook — Clínica Vitalis Client
 
 This runbook documents runtime dependencies, health verification, observability/symbolication, incident playbooks, and release/rollback procedures for the **Clínica Vitalis** multi-platform client (Desktop Web container + Android release APK).
 
@@ -53,7 +53,7 @@ flutter symbolize -i crash_stacktrace.txt -d build/symbols/app.android-arm64.sym
 
 ## 4. Incident Resolution Playbooks
 
-### Playbook A: Users Stuck in Authentication / `401` Refresh Loops
+### Playbook 1: Users Stuck in Authentication / `401` Refresh Loops
 * **Symptoms:** Repeated `401` responses in API logs or unexpected forced logout during active use.
 * **Diagnosis:**
   1. Verify `POST /api/v1/auth/refresh` availability and token TTL alignment on the backend.
@@ -61,7 +61,7 @@ flutter symbolize -i crash_stacktrace.txt -d build/symbols/app.android-arm64.sym
   3. Confirm transient network errors do **not** wipe local sessions: `AuthRepository.restoreSession()` only calls `forceClearSession()` on `UnauthorizedException`, preserving cached sessions on `NetworkConnectionException` / `TimeoutNetworkException`.
 * **Resolution:** Restore backend `/auth/refresh` health or have affected users sign in again (which automatically rotates `accessToken`, `refreshToken`, and registers a fresh FCM token).
 
-### Playbook B: Clinical SOAP Drafts Not Syncing in Background (`upload_soap_note`)
+### Playbook 2: Clinical SOAP Drafts Not Syncing in Background (`upload_soap_note`)
 * **Symptoms:** Practitioner saved an encounter offline, and the encounter does not appear on the backend after connectivity returns.
 * **Diagnosis:**
   1. `WorkmanagerTaskService` (`lib/data/services/workmanager_task_service.dart`) checks `pending_soap_encounter` in encrypted storage.
@@ -69,7 +69,7 @@ flutter symbolize -i crash_stacktrace.txt -d build/symbols/app.android-arm64.sym
   3. If the backend returns `4xx` (`400`/`403`/`422`), `isTransientNetworkError()` returns `false`, marking the task non-recoverable to stop infinite retries.
 * **Resolution:** Have the practitioner reopen the app while online—`AppLifecycleListener` (`onResume`) and foreground sync complement background workers—and verify backend encounter validation logs for any `4xx` payload rejection.
 
-### Playbook C: Missing Push Alerts (FCM) or 24h Appointment Reminders
+### Playbook 3: Missing Push Alerts (FCM) or 24h Appointment Reminders
 * **Symptoms:** Patients do not receive office call alerts (`turnos_llamados`) or 24h reminders (`recordatorios_turnos`).
 * **Diagnosis:**
   1. Check notification permissions in OS settings (the app degrades gracefully if denied).
@@ -77,7 +77,7 @@ flutter symbolize -i crash_stacktrace.txt -d build/symbols/app.android-arm64.sym
   3. Verify payload keys (`appointment_id` / `turno_id`, `silent`, `channel_id`) in FCM messages; background `data`-only messages are persisted locally by `firebaseMessagingBackgroundHandler` into `notifications_inbox`.
 * **Resolution:** Re-trigger token registration by toggling session or verifying Firebase project credentials (`project_id` matching backend Firebase Admin SDK).
 
-### Playbook D: Corrupted Encrypted Local Cache / Shared Device Cleanup
+### Playbook 4: Corrupted Encrypted Local Cache / Shared Device Cleanup
 * **Symptoms:** Decryption failures when reading cached appointments or medical history offline.
 * **Diagnosis:** Device keystore mismatch or partial storage corruption.
 * **Resolution:** Triggering `logout` executes `clearAllRepositoryCaches()` (`lib/main.dart`), which clears in-memory caches, truncates all 4 SQLite tables (`appointments_cache`, `medical_documents_cache`, `clinical_drafts`, `notifications_inbox`), clears allow-listed `SharedPreferencesAsync` keys, and wipes `FlutterSecureStorage`. Signing back in regenerates a clean 256-bit AES device key and rehydrates from the API.
