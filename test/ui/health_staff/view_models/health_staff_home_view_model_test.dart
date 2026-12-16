@@ -148,9 +148,8 @@ void main() {
         branch: 'Sede Central',
         status: AppointmentStatus.attended,
       );
-      when(() => appointmentRepository.getScheduledAppointments()).thenAnswer(
-        (_) async => [wednesdayAppointment, mondayAppointment],
-      );
+      when(() => appointmentRepository.getScheduledAppointments())
+          .thenAnswer((_) async => [wednesdayAppointment, mondayAppointment]);
 
       final calendarViewModel = HealthStaffHomeViewModel(
         appointmentRepository: appointmentRepository,
@@ -181,10 +180,7 @@ void main() {
       );
 
       calendarViewModel.setViewMode(HealthStaffAgendaViewMode.weeklyCalendar);
-      expect(
-        calendarViewModel.weekDays.first,
-        equals(DateTime(2026, 11, 9)),
-      );
+      expect(calendarViewModel.weekDays.first, equals(DateTime(2026, 11, 9)));
       expect(
         calendarViewModel.appointmentsForDay(DateTime(2026, 11, 9)),
         equals([mondayAppointment]),
@@ -195,21 +191,21 @@ void main() {
       );
 
       calendarViewModel.shiftWeek(1);
-      expect(
-        calendarViewModel.weekDays.first,
-        equals(DateTime(2026, 11, 16)),
-      );
+      expect(calendarViewModel.weekDays.first, equals(DateTime(2026, 11, 16)));
 
       calendarViewModel.setDateFilter(DateTime(2026, 11, 11));
-      expect(calendarViewModel.filteredAppointments, equals([wednesdayAppointment]));
       expect(
-        calendarViewModel.weekDays.first,
-        equals(DateTime(2026, 11, 9)),
+        calendarViewModel.filteredAppointments,
+        equals([wednesdayAppointment]),
       );
+      expect(calendarViewModel.weekDays.first, equals(DateTime(2026, 11, 9)));
 
       calendarViewModel.clearFilters();
       calendarViewModel.setPatientQuery('38.492');
-      expect(calendarViewModel.filteredAppointments, equals([mondayAppointment]));
+      expect(
+        calendarViewModel.filteredAppointments,
+        equals([mondayAppointment]),
+      );
       expect(calendarViewModel.hasActiveFilters, isTrue);
 
       calendarViewModel.clearFilters();
@@ -218,59 +214,57 @@ void main() {
     },
   );
 
-  test(
-    'cancelAppointment cancela el turno, actualiza estado y emite evento sin auto-recarga',
-    () async {
-      final eventBus = ClinicalEventBus();
-      addTearDown(eventBus.dispose);
-      final emitted = <ClinicalEvent>[];
-      final sub = eventBus.on<ClinicalEvent>().listen(emitted.add);
-      addTearDown(sub.cancel);
+  test('cancelAppointment cancela el turno, actualiza estado y emite evento sin auto-recarga', () async {
+    final eventBus = ClinicalEventBus();
+    addTearDown(eventBus.dispose);
+    final emitted = <ClinicalEvent>[];
+    final sub = eventBus.on<ClinicalEvent>().listen(emitted.add);
+    addTearDown(sub.cancel);
 
-      final cancelledAppointment = Appointment(
-        id: TestFixtures.upcomingAppointment.id,
-        doctor: TestFixtures.upcomingAppointment.doctor,
-        patientId: TestFixtures.upcomingAppointment.patientId,
-        reason: TestFixtures.upcomingAppointment.reason,
-        dateTime: TestFixtures.upcomingAppointment.dateTime,
-        office: TestFixtures.upcomingAppointment.office,
-        branch: TestFixtures.upcomingAppointment.branch,
-        status: AppointmentStatus.cancelled,
-        isUpcoming: false,
-      );
-      when(() => appointmentRepository.cancelAppointment('turno_101'))
-          .thenAnswer((_) async => cancelledAppointment);
+    final cancelledAppointment = Appointment(
+      id: TestFixtures.upcomingAppointment.id,
+      doctor: TestFixtures.upcomingAppointment.doctor,
+      patientId: TestFixtures.upcomingAppointment.patientId,
+      reason: TestFixtures.upcomingAppointment.reason,
+      dateTime: TestFixtures.upcomingAppointment.dateTime,
+      office: TestFixtures.upcomingAppointment.office,
+      branch: TestFixtures.upcomingAppointment.branch,
+      status: AppointmentStatus.cancelled,
+      isUpcoming: false,
+    );
+    when(() => appointmentRepository.cancelAppointment('turno_101'))
+        .thenAnswer((_) async => cancelledAppointment);
 
-      final vm = HealthStaffHomeViewModel(
-        appointmentRepository: appointmentRepository,
-        patientRepository: patientRepository,
-        eventBus: eventBus,
-      );
-      addTearDown(vm.dispose);
+    final vm = HealthStaffHomeViewModel(
+      appointmentRepository: appointmentRepository,
+      patientRepository: patientRepository,
+      eventBus: eventBus,
+    );
+    addTearDown(vm.dispose);
 
-      await vm.load(doctorId: 'doc_1');
-      final ok = await vm.cancelAppointment('turno_101');
-      await Future<void>.delayed(Duration.zero);
+    await vm.load(doctorId: 'doc_1');
+    final ok = await vm.cancelAppointment('turno_101');
+    await Future<void>.delayed(Duration.zero);
 
-      expect(ok, isTrue);
-      expect(vm.mutationStatus, equals(LoadingStatus.success));
-      expect(
-        vm.statusFor(vm.appointments.single),
-        equals(HealthAppointmentStatus.cancelled),
-      );
-      expect(emitted, [const AppointmentCancelled('turno_101')]);
-      verify(() => appointmentRepository.getScheduledAppointments()).called(1);
-    },
-  );
+    expect(ok, isTrue);
+    expect(vm.mutationStatus, equals(LoadingStatus.success));
+    expect(
+      vm.statusFor(vm.appointments.single),
+      equals(HealthAppointmentStatus.cancelled),
+    );
+    expect(emitted, [const AppointmentCancelled('turno_101')]);
+    verify(() => appointmentRepository.getScheduledAppointments()).called(1);
+  });
 
   test(
     'cancelAppointment expone mensaje de ApiException si falla en el backend',
     () async {
-      when(() => appointmentRepository.cancelAppointment('turno_101')).thenThrow(
-        const ForbiddenException(
-          message: 'No podés cancelar turnos de otro médico',
-        ),
-      );
+      when(() => appointmentRepository.cancelAppointment('turno_101'))
+          .thenThrow(
+            const ForbiddenException(
+              message: 'No podés cancelar turnos de otro médico',
+            ),
+          );
 
       await viewModel.load(doctorId: 'doc_1');
       final ok = await viewModel.cancelAppointment('turno_101');
@@ -284,126 +278,115 @@ void main() {
     },
   );
 
-  test(
-    'inicia en Hoy, calcula contadores diarios, prioriza siguiente paciente y navega entre días',
-    () async {
-      final todayBooked = Appointment(
-        id: 'turno_today_1',
-        doctor: TestFixtures.doctor1,
-        patientId: TestFixtures.patient.id,
-        reason: 'Control HTA',
-        dateTime: '10/11/2026 - 09:00 hs',
-        office: 'Consultorio 101',
-        branch: 'Sede Central',
-        status: AppointmentStatus.booked,
-      );
-      final todayWaiting = Appointment(
-        id: 'turno_today_2',
-        doctor: TestFixtures.doctor1,
-        patientId: TestFixtures.patient.id,
-        reason: 'Electrocardiograma',
-        dateTime: '10/11/2026 - 10:00 hs',
-        office: 'Consultorio 101',
-        branch: 'Sede Central',
-        status: AppointmentStatus.booked,
-      );
-      final todayAttended = Appointment(
-        id: 'turno_today_3',
-        doctor: TestFixtures.doctor1,
-        patientId: TestFixtures.patient.id,
-        reason: 'Control previo',
-        dateTime: '10/11/2026 - 08:00 hs',
-        office: 'Consultorio 101',
-        branch: 'Sede Central',
-        status: AppointmentStatus.attended,
-      );
-      final tomorrowBooked = Appointment(
-        id: 'turno_tomorrow',
-        doctor: TestFixtures.doctor1,
-        patientId: TestFixtures.patient.id,
-        reason: 'Seguimiento',
-        dateTime: '11/11/2026 - 09:30 hs',
-        office: 'Consultorio 101',
-        branch: 'Sede Central',
-        status: AppointmentStatus.booked,
-      );
-      when(() => appointmentRepository.getScheduledAppointments()).thenAnswer(
-        (_) async => [
-          todayBooked,
-          todayWaiting,
-          todayAttended,
-          tomorrowBooked,
-        ],
-      );
+  test('inicia en Hoy, calcula contadores diarios, prioriza siguiente paciente y navega entre días', () async {
+    final todayBooked = Appointment(
+      id: 'turno_today_1',
+      doctor: TestFixtures.doctor1,
+      patientId: TestFixtures.patient.id,
+      reason: 'Control HTA',
+      dateTime: '10/11/2026 - 09:00 hs',
+      office: 'Consultorio 101',
+      branch: 'Sede Central',
+      status: AppointmentStatus.booked,
+    );
+    final todayWaiting = Appointment(
+      id: 'turno_today_2',
+      doctor: TestFixtures.doctor1,
+      patientId: TestFixtures.patient.id,
+      reason: 'Electrocardiograma',
+      dateTime: '10/11/2026 - 10:00 hs',
+      office: 'Consultorio 101',
+      branch: 'Sede Central',
+      status: AppointmentStatus.booked,
+    );
+    final todayAttended = Appointment(
+      id: 'turno_today_3',
+      doctor: TestFixtures.doctor1,
+      patientId: TestFixtures.patient.id,
+      reason: 'Control previo',
+      dateTime: '10/11/2026 - 08:00 hs',
+      office: 'Consultorio 101',
+      branch: 'Sede Central',
+      status: AppointmentStatus.attended,
+    );
+    final tomorrowBooked = Appointment(
+      id: 'turno_tomorrow',
+      doctor: TestFixtures.doctor1,
+      patientId: TestFixtures.patient.id,
+      reason: 'Seguimiento',
+      dateTime: '11/11/2026 - 09:30 hs',
+      office: 'Consultorio 101',
+      branch: 'Sede Central',
+      status: AppointmentStatus.booked,
+    );
+    when(() => appointmentRepository.getScheduledAppointments()).thenAnswer(
+      (_) async => [todayBooked, todayWaiting, todayAttended, tomorrowBooked],
+    );
 
-      final dailyVm = HealthStaffHomeViewModel(
-        appointmentRepository: appointmentRepository,
-        patientRepository: patientRepository,
-        clock: Clock.fixed(DateTime(2026, 11, 10, 8, 30)),
-      );
-      addTearDown(dailyVm.dispose);
+    final dailyVm = HealthStaffHomeViewModel(
+      appointmentRepository: appointmentRepository,
+      patientRepository: patientRepository,
+      clock: Clock.fixed(DateTime(2026, 11, 10, 8, 30)),
+    );
+    addTearDown(dailyVm.dispose);
 
-      await dailyVm.load(doctorId: 'doc_1');
+    await dailyVm.load(doctorId: 'doc_1');
 
-      expect(dailyVm.isTodaySelected, isTrue);
-      expect(dailyVm.scopedTotalCount, equals(3));
-      expect(dailyVm.scopedPendingCount, equals(2));
-      expect(dailyVm.scopedAttendedCount, equals(1));
+    expect(dailyVm.isTodaySelected, isTrue);
+    expect(dailyVm.scopedTotalCount, equals(3));
+    expect(dailyVm.scopedPendingCount, equals(2));
+    expect(dailyVm.scopedAttendedCount, equals(1));
 
-      // Waiting takes priority over cited for nextBookedAppointment
-      dailyVm.updateAppointmentStatus(
-        todayWaiting,
-        HealthAppointmentStatus.waiting,
-      );
-      expect(dailyVm.nextBookedAppointment?.id, equals('turno_today_2'));
+    // Waiting takes priority over cited for nextBookedAppointment
+    dailyVm.updateAppointmentStatus(
+      todayWaiting,
+      HealthAppointmentStatus.waiting,
+    );
+    expect(dailyVm.nextBookedAppointment?.id, equals('turno_today_2'));
 
-      dailyVm.shiftSelectedDate(1);
-      expect(dailyVm.isTodaySelected, isFalse);
-      expect(dailyVm.scopedTotalCount, equals(1));
-      expect(dailyVm.filteredAppointments, equals([tomorrowBooked]));
+    dailyVm.shiftSelectedDate(1);
+    expect(dailyVm.isTodaySelected, isFalse);
+    expect(dailyVm.scopedTotalCount, equals(1));
+    expect(dailyVm.filteredAppointments, equals([tomorrowBooked]));
 
-      dailyVm.selectToday();
-      expect(dailyVm.isTodaySelected, isTrue);
-      expect(dailyVm.scopedTotalCount, equals(3));
-    },
-  );
+    dailyVm.selectToday();
+    expect(dailyVm.isTodaySelected, isTrue);
+    expect(dailyVm.scopedTotalCount, equals(3));
+  });
 
-  test(
-    'cancelAppointment reenvía cancellationReason al repositorio cuando se informa',
-    () async {
-      final cancelledCopy = Appointment(
-        id: TestFixtures.upcomingAppointment.id,
-        doctor: TestFixtures.upcomingAppointment.doctor,
-        patientId: TestFixtures.upcomingAppointment.patientId,
-        reason: TestFixtures.upcomingAppointment.reason,
-        dateTime: TestFixtures.upcomingAppointment.dateTime,
-        office: TestFixtures.upcomingAppointment.office,
-        branch: TestFixtures.upcomingAppointment.branch,
-        status: AppointmentStatus.cancelled,
-        isUpcoming: false,
-      );
-      when(
-        () => appointmentRepository.cancelAppointment(
-          'turno_101',
-          cancellationReason: 'Ausencia del profesional',
-        ),
-      ).thenAnswer((_) async => cancelledCopy);
-
-      await viewModel.load(doctorId: 'doc_1');
-      final ok = await viewModel.cancelAppointment(
+  test('cancelAppointment reenvía cancellationReason al repositorio cuando se informa', () async {
+    final cancelledCopy = Appointment(
+      id: TestFixtures.upcomingAppointment.id,
+      doctor: TestFixtures.upcomingAppointment.doctor,
+      patientId: TestFixtures.upcomingAppointment.patientId,
+      reason: TestFixtures.upcomingAppointment.reason,
+      dateTime: TestFixtures.upcomingAppointment.dateTime,
+      office: TestFixtures.upcomingAppointment.office,
+      branch: TestFixtures.upcomingAppointment.branch,
+      status: AppointmentStatus.cancelled,
+      isUpcoming: false,
+    );
+    when(
+      () => appointmentRepository.cancelAppointment(
         'turno_101',
         cancellationReason: 'Ausencia del profesional',
-      );
+      ),
+    ).thenAnswer((_) async => cancelledCopy);
 
-      expect(ok, isTrue);
-      verify(
-        () => appointmentRepository.cancelAppointment(
-          'turno_101',
-          cancellationReason: 'Ausencia del profesional',
-        ),
-      ).called(1);
-    },
-  );
+    await viewModel.load(doctorId: 'doc_1');
+    final ok = await viewModel.cancelAppointment(
+      'turno_101',
+      cancellationReason: 'Ausencia del profesional',
+    );
+
+    expect(ok, isTrue);
+    verify(
+      () => appointmentRepository.cancelAppointment(
+        'turno_101',
+        cancellationReason: 'Ausencia del profesional',
+      ),
+    ).called(1);
+  });
 
   test(
     'permite alternar scope a Todo el padrón y buscar pacientes en servidor',

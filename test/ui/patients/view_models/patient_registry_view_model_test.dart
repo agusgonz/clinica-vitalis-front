@@ -317,41 +317,38 @@ void main() {
       );
     });
 
-    test(
-      'registerPatient() bloquea el alta si falta apellido o tiene menos de 2 caracteres',
-      () async {
-        final ok = await viewModel.registerPatient(
-          name: 'Agus',
-          dni: '38492102',
-          birthDate: '10/05/2004',
-          sex: 'Masculino',
-          phone: '265847958',
-          email: 'agus@gmail.com',
-        );
+    test('registerPatient() bloquea el alta si falta apellido o tiene menos de 2 caracteres', () async {
+      final ok = await viewModel.registerPatient(
+        name: 'Agus',
+        dni: '38492102',
+        birthDate: '10/05/2004',
+        sex: 'Masculino',
+        phone: '265847958',
+        email: 'agus@gmail.com',
+      );
 
-        expect(ok, isFalse);
-        expect(
-          viewModel.errorMessage,
-          equals(
-            'El apellido es obligatorio y debe tener al menos 2 caracteres.',
-          ),
-        );
-        verifyNever(
-          () => mockPatientRepository.registerPatient(
-            name: any(named: 'name'),
-            firstName: any(named: 'firstName'),
-            lastName: any(named: 'lastName'),
-            dni: any(named: 'dni'),
-            birthDate: any(named: 'birthDate'),
-            sex: any(named: 'sex'),
-            phone: any(named: 'phone'),
-            email: any(named: 'email'),
-            address: any(named: 'address'),
-            plan: any(named: 'plan'),
-          ),
-        );
-      },
-    );
+      expect(ok, isFalse);
+      expect(
+        viewModel.errorMessage,
+        equals(
+          'El apellido es obligatorio y debe tener al menos 2 caracteres.',
+        ),
+      );
+      verifyNever(
+        () => mockPatientRepository.registerPatient(
+          name: any(named: 'name'),
+          firstName: any(named: 'firstName'),
+          lastName: any(named: 'lastName'),
+          dni: any(named: 'dni'),
+          birthDate: any(named: 'birthDate'),
+          sex: any(named: 'sex'),
+          phone: any(named: 'phone'),
+          email: any(named: 'email'),
+          address: any(named: 'address'),
+          plan: any(named: 'plan'),
+        ),
+      );
+    });
 
     test(
       'registerPatient() bloquea el alta si la fecha de nacimiento es inválida',
@@ -374,44 +371,41 @@ void main() {
       },
     );
 
-    test(
-      'registerPatient() propaga mensajes de error 400 del backend en errorMessage',
-      () async {
-        when(
-          () => mockPatientRepository.registerPatient(
-            name: any(named: 'name'),
-            firstName: any(named: 'firstName'),
-            lastName: any(named: 'lastName'),
-            dni: any(named: 'dni'),
-            birthDate: any(named: 'birthDate'),
-            sex: any(named: 'sex'),
-            phone: any(named: 'phone'),
-            email: any(named: 'email'),
-            address: any(named: 'address'),
-            plan: any(named: 'plan'),
-          ),
-        ).thenThrow(
-          const BadRequestException(
-            message: 'Validation failed',
-            errors: [
-              {'message': 'Last name is required'},
-            ],
-          ),
-        );
+    test('registerPatient() propaga mensajes de error 400 del backend en errorMessage', () async {
+      when(
+        () => mockPatientRepository.registerPatient(
+          name: any(named: 'name'),
+          firstName: any(named: 'firstName'),
+          lastName: any(named: 'lastName'),
+          dni: any(named: 'dni'),
+          birthDate: any(named: 'birthDate'),
+          sex: any(named: 'sex'),
+          phone: any(named: 'phone'),
+          email: any(named: 'email'),
+          address: any(named: 'address'),
+          plan: any(named: 'plan'),
+        ),
+      ).thenThrow(
+        const BadRequestException(
+          message: 'Validation failed',
+          errors: [
+            {'message': 'Last name is required'},
+          ],
+        ),
+      );
 
-        final ok = await viewModel.registerPatient(
-          firstName: 'Agus',
-          lastName: 'Pérez',
-          dni: '38492102',
-          birthDate: '10/05/2004',
-          sex: 'Masculino',
-          phone: '265847958',
-          email: 'agus@gmail.com',
-        );
+      final ok = await viewModel.registerPatient(
+        firstName: 'Agus',
+        lastName: 'Pérez',
+        dni: '38492102',
+        birthDate: '10/05/2004',
+        sex: 'Masculino',
+        phone: '265847958',
+        email: 'agus@gmail.com',
+      );
 
-        expect(ok, isFalse);
-        expect(viewModel.errorMessage, equals('Last name is required'));
-      },
-    );
+      expect(ok, isFalse);
+      expect(viewModel.errorMessage, equals('Last name is required'));
+    });
   });
 }

@@ -170,9 +170,10 @@ class PatientRepository {
     final cleanLastName = lastName.trim();
     final resolvedName = name.trim().isNotEmpty
         ? name.trim()
-        : [cleanFirstName, cleanLastName]
-            .where((part) => part.isNotEmpty)
-            .join(' ');
+        : [
+            cleanFirstName,
+            cleanLastName,
+          ].where((part) => part.isNotEmpty).join(' ');
 
     final rawCreated = await _service.createPatient(
       patientData: {
@@ -216,9 +217,10 @@ class PatientRepository {
     final cleanLastName = lastName.trim();
     final resolvedName = name.trim().isNotEmpty
         ? name.trim()
-        : [cleanFirstName, cleanLastName]
-            .where((part) => part.isNotEmpty)
-            .join(' ');
+        : [
+            cleanFirstName,
+            cleanLastName,
+          ].where((part) => part.isNotEmpty).join(' ');
 
     final rawUpdated = await _service.updatePatient(
       patientId: patientId,

@@ -124,9 +124,10 @@ class PatientService implements IPatientService {
     await Future<void>.delayed(const Duration(milliseconds: simulatedDelayMs));
     final firstName = (patientData['firstName'] ?? '').toString().trim();
     final lastName = (patientData['lastName'] ?? '').toString().trim();
-    final combinedName = [firstName, lastName]
-        .where((part) => part.isNotEmpty)
-        .join(' ');
+    final combinedName = [
+      firstName,
+      lastName,
+    ].where((part) => part.isNotEmpty).join(' ');
     return {
       'id': patientData['id'] ?? 'pac_${DateTime.now().millisecondsSinceEpoch}',
       'name': (patientData['name'] ?? '').toString().trim().isNotEmpty

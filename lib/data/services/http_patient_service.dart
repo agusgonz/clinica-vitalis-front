@@ -210,9 +210,8 @@ class HttpPatientService implements IPatientService {
       return '${isoMatch.group(1)}-${isoMatch.group(2)}-${isoMatch.group(3)}';
     }
 
-    final dmyMatch = RegExp(
-      r'^(\d{1,2})\s*[/-]\s*(\d{1,2})\s*[/-]\s*(\d{4})$',
-    ).firstMatch(trimmed);
+    final dmyMatch = RegExp(r'^(\d{1,2})\s*[/-]\s*(\d{1,2})\s*[/-]\s*(\d{4})$')
+        .firstMatch(trimmed);
     if (dmyMatch != null) {
       final day = dmyMatch.group(1)!.padLeft(2, '0');
       final month = dmyMatch.group(2)!.padLeft(2, '0');

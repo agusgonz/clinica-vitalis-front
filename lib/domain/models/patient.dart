@@ -101,9 +101,8 @@ class Patient {
         '${isoMatch.group(1)}-${isoMatch.group(2)}-${isoMatch.group(3)}',
       );
     } else {
-      final dmyMatch = RegExp(
-        r'^(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})$',
-      ).firstMatch(trimmed);
+      final dmyMatch = RegExp(r'^(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(\d{4})$')
+          .firstMatch(trimmed);
       if (dmyMatch != null) {
         final day = int.tryParse(dmyMatch.group(1)!);
         final month = int.tryParse(dmyMatch.group(2)!);

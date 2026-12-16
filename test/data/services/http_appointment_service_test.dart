@@ -234,34 +234,31 @@ void main() {
       expect(result['status'], equals('cancelled'));
     });
 
-    test(
-      'cancelAppointment sends cancellationReason when provided',
-      () async {
-        late RequestOptions captured;
-        final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
-        client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
-          captured = options;
-          return _jsonResponse({
-            'status': 'success',
-            'statusCode': 200,
-            'data': {'_id': 'cita_1', 'status': 'cancelled'},
-          });
+    test('cancelAppointment sends cancellationReason when provided', () async {
+      late RequestOptions captured;
+      final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
+      client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
+        captured = options;
+        return _jsonResponse({
+          'status': 'success',
+          'statusCode': 200,
+          'data': {'_id': 'cita_1', 'status': 'cancelled'},
         });
+      });
 
-        final service = HttpAppointmentService(apiClient: client);
-        await service.cancelAppointment(
-          appointmentId: 'cita_1',
-          cancellationReason: 'Paciente reprogramó por viaje',
-        );
+      final service = HttpAppointmentService(apiClient: client);
+      await service.cancelAppointment(
+        appointmentId: 'cita_1',
+        cancellationReason: 'Paciente reprogramó por viaje',
+      );
 
-        expect(captured.method, equals('PATCH'));
-        expect(captured.path, equals('/appointments/cita_1/cancel'));
-        expect(
-          captured.data,
-          equals({'cancellationReason': 'Paciente reprogramó por viaje'}),
-        );
-      },
-    );
+      expect(captured.method, equals('PATCH'));
+      expect(captured.path, equals('/appointments/cita_1/cancel'));
+      expect(
+        captured.data,
+        equals({'cancellationReason': 'Paciente reprogramó por viaje'}),
+      );
+    });
 
     test('getScheduledAppointments calls GET /appointments when preferGlobalAppointments is true', () async {
       late RequestOptions captured;
@@ -624,53 +621,50 @@ void main() {
       expect(res['status'], equals('attended'));
     });
 
-    test(
-      'createPractitioner normaliza respuesta anidada {practitioner, user} y completa campos desde payload',
-      () async {
-        final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
-        client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
-          return _jsonResponse({
-            'status': 'success',
-            'statusCode': 201,
-            'message': 'Healthcare practitioner registered successfully',
-            'data': {
-              'practitioner': {
-                '_id': '6b034c8457793c57593db011',
-                'userId': '6b034c8457793c57593db010',
-                'licenseNumber': '458954',
-                'specialties': ['Cardiología'],
-                'isActive': true,
-              },
-              'user': {
-                '_id': '6b034c8457793c57593db010',
-                'role': 'practitioner',
-                'isActive': true,
-              },
+    test('createPractitioner normaliza respuesta anidada {practitioner, user} y completa campos desde payload', () async {
+      final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
+      client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
+        return _jsonResponse({
+          'status': 'success',
+          'statusCode': 201,
+          'message': 'Healthcare practitioner registered successfully',
+          'data': {
+            'practitioner': {
+              '_id': '6b034c8457793c57593db011',
+              'userId': '6b034c8457793c57593db010',
+              'licenseNumber': '458954',
+              'specialties': ['Cardiología'],
+              'isActive': true,
             },
-          }, statusCode: 201);
-        });
-
-        final service = HttpAppointmentService(apiClient: client);
-        final created = await service.createPractitioner(
-          practitionerData: {
-            'email': 'nico@vitalis.com',
-            'password': 'Password123!',
-            'licenseNumber': '458954',
-            'firstName': 'Nico',
-            'lastName': 'Porr',
-            'specialties': ['Cardiología'],
-            'isActive': true,
+            'user': {
+              '_id': '6b034c8457793c57593db010',
+              'role': 'practitioner',
+              'isActive': true,
+            },
           },
-        );
+        }, statusCode: 201);
+      });
 
-        expect(created['_id'], equals('6b034c8457793c57593db011'));
-        expect(created['firstName'], equals('Nico'));
-        expect(created['lastName'], equals('Porr'));
-        expect(created['licenseNumber'], equals('458954'));
-        expect(created['specialties'], equals(['Cardiología']));
-        expect(created['isActive'], isTrue);
-      },
-    );
+      final service = HttpAppointmentService(apiClient: client);
+      final created = await service.createPractitioner(
+        practitionerData: {
+          'email': 'nico@vitalis.com',
+          'password': 'Password123!',
+          'licenseNumber': '458954',
+          'firstName': 'Nico',
+          'lastName': 'Porr',
+          'specialties': ['Cardiología'],
+          'isActive': true,
+        },
+      );
+
+      expect(created['_id'], equals('6b034c8457793c57593db011'));
+      expect(created['firstName'], equals('Nico'));
+      expect(created['lastName'], equals('Porr'));
+      expect(created['licenseNumber'], equals('458954'));
+      expect(created['specialties'], equals(['Cardiología']));
+      expect(created['isActive'], isTrue);
+    });
 
     test(
       'getAvailableDoctors aplana datos de nombre desde userId populado',
@@ -708,60 +702,54 @@ void main() {
       },
     );
 
-    test(
-      'getScheduledAppointments calls GET /practitioners/me/appointments when preferPractitionerAppointments is true',
-      () async {
-        late RequestOptions captured;
-        final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
-        client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
-          captured = options;
-          return _jsonResponse({
-            'status': 'success',
-            'statusCode': 200,
-            'data': [
-              {'_id': 'appt_prac_1', 'status': 'booked'},
-            ],
-          });
+    test('getScheduledAppointments calls GET /practitioners/me/appointments when preferPractitionerAppointments is true', () async {
+      late RequestOptions captured;
+      final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
+      client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
+        captured = options;
+        return _jsonResponse({
+          'status': 'success',
+          'statusCode': 200,
+          'data': [
+            {'_id': 'appt_prac_1', 'status': 'booked'},
+          ],
         });
+      });
 
-        final service = HttpAppointmentService(
-          apiClient: client,
-          preferPractitionerAppointments: () => true,
-        );
-        final list = await service.getScheduledAppointments();
+      final service = HttpAppointmentService(
+        apiClient: client,
+        preferPractitionerAppointments: () => true,
+      );
+      final list = await service.getScheduledAppointments();
 
-        expect(captured.method, equals('GET'));
-        expect(captured.path, equals('/practitioners/me/appointments'));
-        expect(captured.queryParameters['limit'], equals(100));
-        expect(list.single['_id'], equals('appt_prac_1'));
-      },
-    );
+      expect(captured.method, equals('GET'));
+      expect(captured.path, equals('/practitioners/me/appointments'));
+      expect(captured.queryParameters['limit'], equals(100));
+      expect(list.single['_id'], equals('appt_prac_1'));
+    });
 
-    test(
-      'cancelAppointment unwraps HTTP 403 as ForbiddenException',
-      () async {
-        final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
-        client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
-          return _jsonResponse({
-            'status': 'fail',
-            'statusCode': 403,
-            'message': 'No autorizado para cancelar este turno',
-          }, statusCode: 403);
-        });
+    test('cancelAppointment unwraps HTTP 403 as ForbiddenException', () async {
+      final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
+      client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
+        return _jsonResponse({
+          'status': 'fail',
+          'statusCode': 403,
+          'message': 'No autorizado para cancelar este turno',
+        }, statusCode: 403);
+      });
 
-        final service = HttpAppointmentService(apiClient: client);
+      final service = HttpAppointmentService(apiClient: client);
 
-        await expectLater(
-          service.cancelAppointment(appointmentId: 'cita_1'),
-          throwsA(
-            isA<ForbiddenException>().having(
-              (e) => e.message,
-              'message',
-              'No autorizado para cancelar este turno',
-            ),
+      await expectLater(
+        service.cancelAppointment(appointmentId: 'cita_1'),
+        throwsA(
+          isA<ForbiddenException>().having(
+            (e) => e.message,
+            'message',
+            'No autorizado para cancelar este turno',
           ),
-        );
-      },
-    );
+        ),
+      );
+    });
   });
 }

@@ -631,7 +631,12 @@ class HttpAppointmentService implements AppointmentService {
     mergeUserFields(root['userId']);
 
     if (fallbackInput != null) {
-      for (final key in const ['firstName', 'lastName', 'licenseNumber', 'email']) {
+      for (final key in const [
+        'firstName',
+        'lastName',
+        'licenseNumber',
+        'email',
+      ]) {
         final current = (normalized[key] ?? '').toString().trim();
         final fallback = (fallbackInput[key] ?? '').toString().trim();
         if (current.isEmpty && fallback.isNotEmpty) {

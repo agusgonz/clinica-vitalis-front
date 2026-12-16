@@ -383,9 +383,8 @@ void main() {
       'registerPatient reenvía firstName y lastName explícitos al servicio',
       () async {
         when(
-          () => mockService.createPatient(
-            patientData: any(named: 'patientData'),
-          ),
+          () =>
+              mockService.createPatient(patientData: any(named: 'patientData')),
         ).thenAnswer(
           (_) async => {
             '_id': 'pac_new_9',

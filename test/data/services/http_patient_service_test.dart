@@ -314,51 +314,48 @@ void main() {
       },
     );
 
-    test(
-      'createPatient preserves explicit compound firstName and lastName and normalizes DD-MM-YYYY',
-      () async {
-        late RequestOptions captured;
-        final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
-        client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
-          captured = options;
-          return _jsonResponse({
-            'status': 'success',
-            'statusCode': 201,
-            'data': {
-              '_id': 'pac_new_2',
-              'firstName': 'Juan Carlos',
-              'lastName': 'De la Cruz',
-            },
-          }, statusCode: 201);
-        });
-
-        final service = HttpPatientService(apiClient: client);
-        await service.createPatient(
-          patientData: {
+    test('createPatient preserves explicit compound firstName and lastName and normalizes DD-MM-YYYY', () async {
+      late RequestOptions captured;
+      final client = ApiClient(baseUrl: 'http://localhost:3000/api/v1');
+      client.dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
+        captured = options;
+        return _jsonResponse({
+          'status': 'success',
+          'statusCode': 201,
+          'data': {
+            '_id': 'pac_new_2',
             'firstName': 'Juan Carlos',
             'lastName': 'De la Cruz',
-            'dni': '30111222',
-            'birth_date': '05-08-1990',
-            'sex': 'Masculino',
-            'phone': '2614001122',
-            'address': 'Calle Falsa 123',
           },
-        );
+        }, statusCode: 201);
+      });
 
-        expect(
-          captured.data,
-          equals({
-            'dni': '30111222',
-            'firstName': 'Juan Carlos',
-            'lastName': 'De la Cruz',
-            'birthDate': '1990-08-05',
-            'gender': 'M',
-            'phone': '2614001122',
-            'address': 'Calle Falsa 123',
-          }),
-        );
-      },
-    );
+      final service = HttpPatientService(apiClient: client);
+      await service.createPatient(
+        patientData: {
+          'firstName': 'Juan Carlos',
+          'lastName': 'De la Cruz',
+          'dni': '30111222',
+          'birth_date': '05-08-1990',
+          'sex': 'Masculino',
+          'phone': '2614001122',
+          'address': 'Calle Falsa 123',
+        },
+      );
+
+      expect(
+        captured.data,
+        equals({
+          'dni': '30111222',
+          'firstName': 'Juan Carlos',
+          'lastName': 'De la Cruz',
+          'birthDate': '1990-08-05',
+          'gender': 'M',
+          'phone': '2614001122',
+          'address': 'Calle Falsa 123',
+        }),
+      );
+    });
 
     test(
       'createPatient throws normalized BadRequestException on 400 response',
